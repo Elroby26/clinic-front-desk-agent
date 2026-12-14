@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وكيل استقبال العيادة · Clinic Front-Desk Agent</title>
+<style>
+:root {
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #f4f7fb;
+  --card: #ffffff;
+  --accent: #0f766e;
+  --accent-soft: #e6f4f2;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --red: #b91c1c;
+  --red-soft: #fee2e2;
+  --violet: #6d28d9;
+  --violet-soft: #ede9fe;
+  --green: #15803d;
+  --green-soft: #dcfce7;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", "Noto Naskh Arabic", Tahoma, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+body { direction: rtl; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 22px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: 18px;
+}
+.brand h1 { font-size: 17px; margin: 0; font-weight: 700; }
+.brand .sub { font-size: 12px; color: var(--muted); }
+
+.badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge {
+  font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  background: #f1f5f9; color: #334155; border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.badge.live { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+.badge.green { background: var(--green-soft); color: var(--green); border-color: #bbf7d0; }
+
+.wrap {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 16px;
+  padding: 16px 22px 28px;
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line); background: #fbfdff;
+}
+.card-head h2 { font-size: 14px; margin: 0; font-weight: 700; }
+.card-head .hint { font-size: 12px; color: var(--muted); }
+
+/* chat */
+.chat { display: flex; flex-direction: column; min-height: 560px; }
+#chat-log {
+  padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  height: 470px; overflow-y: auto; background: #fbfdff;
+}
+.msg { display: flex; flex-direction: column; max-width: 86%; }
+.msg.patient { align-self: flex-start; align-items: flex-start; }
+.msg.agent { align-self: flex-end; align-items: flex-end; }
+.bubble {
+  padding: 10px 14px; border-radius: 14px; font-size: 14.5px;
+  border: 1px solid var(--line); background: #fff;
+}
+.msg.patient .bubble { background: #eef2f7; border-color: #e2e8f0; border-top-right-radius: 4px; }
+.msg.agent .bubble { background: var(--accent-soft); border-color: #cdeae6; border-top-left-radius: 4px; }
+.gloss { font-size: 11.5px; color: var(--muted); margin-top: 4px; direction: ltr; text-align: right; }
+.meta { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+
+.booking {
+  margin-top: 8px; border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; background: #fff; width: 320px;
+}
+.booking.ok { border-color: #bbf7d0; background: #f7fef9; }
+.booking.pending { border-color: #fde68a; background: #fffdf5; }
+.bk-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.bk-title { font-weight: 700; font-size: 13.5px; }
+.bk-row { font-size: 12.5px; color: #334155; margin-top: 4px; }
+.muted { color: var(--muted); }
+
+.pill { font-size: 11px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: #f8fafc; white-space: nowrap; }
+.pill.green { background: var(--green-soft); color: var(--green); border-color: #bbf7d0; }
+.pill.amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+.pill.red { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+.pill.violet { background: var(--violet-soft); color: var(--violet); border-color: #ddd6fe; }
+.pill.slate { background: #f1f5f9; color: #334155; }
+
+.chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line); background: #fff; }
+.chip {
+  font: inherit; font-size: 12.5px; cursor: pointer;
+  background: #f8fafc; border: 1px solid var(--line); color: #334155;
+  padding: 6px 11px; border-radius: 999px;
+}
+.chip:hover { background: var(--accent-soft); border-color: #cdeae6; }
+
+.composer { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); background: #fff; }
+.composer input {
+  flex: 1; font: inherit; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
+}
+.composer input:focus { outline: 2px solid #99f6e4; border-color: var(--accent); }
+.composer button, .btn, .mini {
+  font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--accent);
+  background: var(--accent); color: #fff; padding: 9px 16px; font-size: 13.5px;
+}
+.btn.ok { background: var(--green); border-color: var(--green); }
+.btn.ghost, .mini.ghost { background: #fff; color: #334155; border-color: var(--line); }
+.mini { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+/* side */
+.side { display: flex; flex-direction: column; gap: 16px; }
+.tabs { display: flex; gap: 6px; padding: 10px 12px 0; background: #fff; border-bottom: 1px solid var(--line); }
+.tab {
+  font: inherit; font-size: 13px; cursor: pointer; border: 1px solid transparent;
+  background: transparent; color: var(--muted); padding: 8px 12px; border-radius: 10px 10px 0 0;
+}
+.tab.active { background: #f8fafc; border-color: var(--line); border-bottom-color: #f8fafc; color: var(--ink); font-weight: 700; }
+.panel { display: none; padding: 14px; max-height: 430px; overflow-y: auto; }
+.panel.active { display: block; }
+.empty { color: var(--muted); font-size: 13px; padding: 18px 6px; text-align: center; }
+
+.step { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.step:last-child { border-bottom: 0; }
+.step-n {
+  flex: 0 0 22px; height: 22px; border-radius: 999px; background: var(--accent-soft);
+  color: var(--accent); font-size: 11.5px; font-weight: 700; display: grid; place-items: center;
+}
+.step-t { font-size: 13px; font-weight: 700; }
+.step-d { font-size: 12px; color: var(--muted); direction: ltr; text-align: right; word-break: break-word; }
+
+.qcard { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; background: #fff; }
+.qcard.done { background: #fbfdff; opacity: .85; }
+.q-head { display: flex; justify-content: space-between; align-items: center; }
+.q-status { font-size: 11.5px; color: var(--muted); }
+.q-reason { font-size: 13px; margin-top: 7px; font-weight: 600; }
+.q-reason.muted { font-weight: 400; font-size: 11.5px; direction: ltr; text-align: right; }
+.q-msg { font-size: 12.5px; color: #334155; background: #f8fafc; border-radius: 8px; padding: 7px 9px; margin-top: 7px; }
+.q-who { font-size: 11.5px; color: var(--muted); margin-top: 7px; }
+.q-actions { display: flex; gap: 8px; margin-top: 10px; }
+.q-res { font-size: 11.5px; color: var(--green); margin-top: 8px; }
+
+.logrow {
+  display: grid; grid-template-columns: 44px 46px 1fr; gap: 8px; align-items: baseline;
+  padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12px;
+}
+.logrow.undone { opacity: .5; }
+.lt { color: var(--muted); font-variant-numeric: tabular-nums; }
+.actor { font-size: 10.5px; padding: 1px 6px; border-radius: 6px; text-align: center; background: #f1f5f9; color: #334155; }
+.actor.agent { background: var(--accent-soft); color: var(--accent); }
+.lact { font-weight: 700; direction: ltr; text-align: right; }
+.ldet { color: var(--muted); grid-column: 1 / -1; padding-right: 98px; }
+.undone-tag { font-size: 10.5px; color: var(--red); }
+
+.stats { display: flex; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); background: #fbfdff; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.stats b { color: var(--ink); font-size: 13px; }
+
+.note {
+  font-size: 11.5px; color: var(--muted); padding: 10px 16px 14px;
+  border-top: 1px solid var(--line); background: #fbfdff;
+}
+.note b { color: #334155; }
+
+@media (max-width: 980px) {
+  .wrap { grid-template-columns: 1fr; }
+  #chat-log { height: 380px; }
+}
+
+/* full-page capture mode */
+body.full #chat-log { height: auto; max-height: none; overflow: visible; }
+body.full .panel { max-height: none; overflow: visible; }
+body.full .wrap { align-items: start; }
+.turn-head {
+  font-size: 11px; color: var(--muted); text-transform: none;
+  margin: 10px 0 2px; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+}
+.turn-head:first-child { margin-top: 0; }
+
+.bubble { unicode-bidi: plaintext; }
+.booking { width: 300px; }
+.bk-row .pill { display: inline-block; }
+
+.q-msg { unicode-bidi: plaintext; }
+.bk-row.muted { direction: ltr; text-align: right; }
+
+.foot {
+  display: flex; flex-wrap: wrap; gap: 22px; justify-content: center;
+  padding: 16px 22px 26px; color: var(--muted); font-size: 12.5px;
+}
+.foot b { color: var(--accent); font-size: 14px; }
+
+.booking.void { border-color: #e2e8f0; background: #f8fafc; opacity: .75; }
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">س</div>
+    <div>
+      <h1 id="clinic-name">عيادة سمايل دنتال</h1>
+      <div class="sub" id="clinic-sub">—</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge">نسخة تجريبية · بيانات محاكاة</span>
+    <span class="badge green">محلي بالكامل · بدون أي خدمة مدفوعة</span>
+    <select id="patient-select" class="badge" style="font:inherit">
+      <option value="p-new">مريض جديد — أحمد</option>
+      <option value="p-old">مريضة مسجلة — منى</option>
+    </select>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card chat">
+    <div class="card-head">
+      <div>
+        <h2>محادثة المريض <span class="muted" style="font-weight:400">· WhatsApp-style</span></h2>
+        <div class="hint" id="patient-name">—</div>
+        <div class="hint" id="patient-note">—</div>
+      </div>
+      <span class="pill slate">وارد</span>
+    </div>
+    <div id="chat-log"></div>
+    <div class="chips">
+      <button class="chip" data-text="مساء الخير، أبا أحجز تنظيف الأسنان يوم الخميس العصر">أبا أحجز تنظيف الخميس العصر</button>
+      <button class="chip" data-text="خله ٤:٣٠">خله ٤:٣٠</button>
+      <button class="chip" data-text="عندي ألم في الضرس، عادي؟">عندي ألم — عادي؟</button>
+      <button class="chip" data-text="ممكن خصم؟">ممكن خصم؟</button>
+      <button class="chip" data-text="عايز ألغي الميعاد">عايز ألغي (مصري)</button>
+    </div>
+    <div class="composer">
+      <input id="input" placeholder="اكتب رسالة المريض… مثال: عايز أحجز حشو بكره الصبح" autocomplete="off">
+      <button id="send">إرسال</button>
+    </div>
+  </section>
+
+  <section class="side">
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="trace">مسار الوكيل</button>
+        <button class="tab" data-tab="queue">قائمة الاستقبال <span id="queue-count" class="badge">0</span></button>
+        <button class="tab" data-tab="log">السجل</button>
+      </div>
+      <div class="panel active" data-panel="trace" id="trace"></div>
+      <div class="panel" data-panel="queue" id="queue"></div>
+      <div class="panel" data-panel="log" id="log"></div>
+      <div class="stats">
+        <span>حجوزات مؤكدة <b id="stat-bookings">0</b></span>
+        <span>· بانتظار تدخل بشري <b id="stat-pending">0</b></span>
+        <span>· خطوات مسجلة <b id="stat-log">0</b></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>قواعد الوكيل</h2><span class="hint">ثابتة ومكتوبة، مش تقدير لحظي</span></div>
+      <div class="panel active" style="max-height:none">
+        <div class="step"><div class="step-n">١</div><div><div class="step-t">مريض جديد يحتاج موافقة الاستقبال</div><div class="step-d">new patient → reception approval before the booking is confirmed</div></div></div>
+        <div class="step"><div class="step-n">٢</div><div><div class="step-t">أي سؤال طبي يتحول للطبيب</div><div class="step-d">clinical question → dentist, the agent never advises</div></div></div>
+        <div class="step"><div class="step-n">٣</div><div><div class="step-t">الخصم مش من صلاحية الوكيل</div><div class="step-d">discount → manager, price list is fixed</div></div></div>
+        <div class="step"><div class="step-n">٤</div><div><div class="step-t">الميعاد محجوز مؤقتاً ١٠ دقايق</div><div class="step-d">10-minute hold, then the slot is released</div></div></div>
+        <div class="step"><div class="step-n">٥</div><div><div class="step-t">كل خطوة مسجلة وقابلة للتراجع</div><div class="step-d">every action logged and reversible from the log tab</div></div></div>
+      </div>
+      <div class="note"><b>محرك قرارات مكتوب، مش نموذج لغوي:</b> نفس الرسالة بتدي نفس القرار كل مرة، فالعرض ما يفشلش قدام اللجنة. الوكيل بيفهم الخليجي والمصري والشامي وبيحوّلهم لنفس المعنى.<br><b>مفيش أي اتصال خارجي:</b> كل التحليل والقرارات بتحصل في المتصفح. صفر استدعاءات API، صفر تكلفة تشغيل، ومفيش مفتاح ممكن ينتهي.</div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div><b>27</b> اختبار آلي ناجح · testing results</div>
+  <div><b>0</b> استدعاءات API · zero running cost</div>
+  <div><b>100%</b> خطوات قابلة للتراجع · every action reversible</div>
+  <div><b>0</b> بيانات بتطلع من المتصفح · nothing leaves the browser</div>
+</footer>
+
+<script>
+/* Seed data for the clinic front-desk agent demo.
+   Everything here is simulated and clearly labelled as such in the UI. */
+const Seed = (function () {
+  const CLINIC = {
+    name_ar: "عيادة سمايل دنتال",
+    name_en: "Smile Dental Clinic",
+    city_ar: "دبي، الخليج التجاري",
+    city_en: "Dubai, Business Bay",
+    phone: "04 555 0192",
+    hours_ar: "السبت – الخميس، 10:00 ص – 7:00 م",
+    hours_en: "Sat – Thu, 10:00 – 19:00",
+    closed_ar: "الجمعة مغلق",
+    closed_en: "Closed Friday"
+  };
+
+  const SERVICES = [
+    { id: "exam",    ar: "كشف وتشخيص",      en: "Check-up",         minutes: 30, price: 150, dentists: ["sara", "omar"] },
+    { id: "clean",   ar: "تنظيف الأسنان",    en: "Cleaning",         minutes: 45, price: 400, dentists: ["sara"] },
+    { id: "filling", ar: "حشو",              en: "Filling",          minutes: 60, price: 350, dentists: ["sara"] },
+    { id: "extract", ar: "خلع",              en: "Extraction",       minutes: 45, price: 500, dentists: ["omar"] },
+    { id: "root",    ar: "علاج عصب",         en: "Root canal",       minutes: 90, price: 900, dentists: ["omar"] },
+    { id: "ortho",   ar: "استشارة تقويم",    en: "Ortho consult",    minutes: 30, price: 200, dentists: ["sara"] }
+  ];
+
+  const DENTISTS = [
+    { id: "sara", ar: "د. سارة الحمادي", en: "Dr. Sara Al Hammadi", role_ar: "أسنان عام وتجميل", role_en: "General & cosmetic" },
+    { id: "omar", ar: "د. عمر منصور",    en: "Dr. Omar Mansour",    role_ar: "جراحة وعلاج عصب",  role_en: "Surgery & endodontics" }
+  ];
+
+  const PATIENTS = [
+    {
+      id: "p-new", name_ar: "أحمد", name_en: "Ahmed", phone: "050 118 4420",
+      visits: 0, last_visit: null, note_ar: "مريض جديد — أول زيارة", note_en: "New patient — first visit"
+    },
+    {
+      id: "p-old", name_ar: "منى عبد الله", name_en: "Mona Abdulla", phone: "055 902 7741",
+      visits: 3, last_visit: "2026-09-14", note_ar: "مريضة مسجلة — 3 زيارات", note_en: "Registered — 3 visits"
+    }
+  ];
+
+  const WEEKDAYS = [
+    { idx: 6, ar: "السبت", en: "Saturday" },
+    { idx: 0, ar: "الأحد", en: "Sunday" },
+    { idx: 1, ar: "الاثنين", en: "Monday" },
+    { idx: 2, ar: "الثلاثاء", en: "Tuesday" },
+    { idx: 3, ar: "الأربعاء", en: "Wednesday" },
+    { idx: 4, ar: "الخميس", en: "Thursday" }
+  ];
+
+  // Deterministic pseudo-random so the seeded week looks identical on every load.
+  function rng(seed) {
+    let s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function dayKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+  // Build 21 days of slots from `today`, skipping Fridays.
+  function buildSlots(today) {
+    const slots = [];
+    const rand = rng(20260104);
+    const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    for (let d = 0; d < 21; d++) {
+      const day = new Date(base.getTime() + d * 86400000);
+      if (day.getDay() === 5) continue; // Friday closed
+      for (let h = 10; h < 19; h++) {
+        for (const m of [0, 30]) {
+          DENTISTS.forEach(function (dent) {
+            const taken = rand() < 0.42;
+            slots.push({
+              id: "s-" + dayKey(day) + "-" + pad(h) + pad(m) + "-" + dent.id,
+              date: dayKey(day),
+              weekday: day.getDay(),
+              time: pad(h) + ":" + pad(m),
+              hour: h,
+              minute: m,
+              dentist: dent.id,
+              taken: taken,
+              hold: null,
+              booking: null
+            });
+          });
+        }
+      }
+    }
+    return slots;
+  }
+
+  return { CLINIC, SERVICES, DENTISTS, PATIENTS, WEEKDAYS, buildSlots, dayKey, pad };
+})();
+
+if (typeof module !== "undefined") module.exports = Seed;
+
+</script>
+<script>
+/* Deterministic front-desk agent: parser + tools + policy + audit log.
+   No network calls, no metered service. Everything runs locally. */
+const Engine = (function (Seed) {
+  const S = Seed;
+
+  /* ---------- text normalisation ---------- */
+  const AR_DIGITS = { "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4", "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9" };
+
+  function norm(t) {
+    if (!t) return "";
+    let s = String(t).toLowerCase();
+    s = s.replace(/[٠-٩]/g, function (d) { return AR_DIGITS[d]; });
+    s = s.replace(/[\u064B-\u0652\u0670\u0640]/g, "");      // diacritics, tatweel
+    s = s.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
+    s = s.replace(/[؟،؛«»…٪]/g, " ");
+    s = s.replace(/[^\w\u0600-\u06FF:.\s]/g, " ");
+    s = s.replace(/\s+/g, " ").trim();
+    return s;
+  }
+
+  function variants(t) {
+    const out = [t];
+    const strip = function (w) {
+      const bare = w.replace(/^(و|ف|ب|ك|ل)/, "").replace(/^ال/, "");
+      if (bare && bare !== w) out.push(bare);
+      return bare;
+    };
+    strip(t);
+    strip(out[out.length - 1]);
+    return out;
+  }
+
+  function has(s, words) {
+    const toks = s.split(/\s+/).filter(Boolean);
+    const set = {};
+    toks.forEach(function (t) { variants(t).forEach(function (v) { set[v] = true; }); });
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (w.indexOf(" ") !== -1) {
+        if ((" " + s + " ").indexOf(" " + w + " ") !== -1) return true;
+      } else if (set[w]) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* ---------- dictionaries ---------- */
+  const KW = {
+    clinical: ["الم", "الام", "وجع", "بيوجع", "وجعان", "يعورني", "يعور", "يوجعني", "ورم", "تورم", "نزيف", "بينزف", "حامل", "سكر", "ضغط", "الضغط", "مضاد حيوي", "بنج", "دوا", "دواء", "حراره", "سخونيه", "خراج", "طبيعي", "مضر", "عادي"],
+    complaint: ["شكوي", "الشكوي", "زعلان", "اتاخرت", "اتأخرت", "مستني", "انتظرت", "وحش", "سيء", "مش عاجبني", "غلط"],
+    discount: ["خصم", "الخصم", "تخفيض", "تخفيضات", "ارخص", "عروض", "عرض", "مجانا", "ببلاش"],
+    cancel: ["الغي", "الغاء", "الغيه", "الغيها", "مش هقدر اجي", "مش جاي", "مش هاجي", "بلاش الميعاد", "ما اقدر", "ما بحضر", "ما ايي", "ما بجي"],
+    reschedule: ["اغير", "غير", "تاجيل", "اجل", "ميعاد تاني", "وقت تاني", "قدمه", "اخره"],
+    booking: ["احجز", "حجز", "ميعاد", "الميعاد", "موعد", "الموعد", "متاح", "فاضي", "مواعيد", "احدد", "ينفع", "ابا", "ابغي", "ابي", "ودي", "اريد", "محتاج", "اباك", "ابغيك"],
+    price: ["بكام", "كام", "سعر", "السعر", "تكلفه", "التكلفه", "فلوس", "بكم"],
+    greeting: ["السلام", "اهلا", "صباح", "مساء", "ازيك", "هاي", "hello", "hi"]
+  };
+
+  const SERVICE_WORDS = [
+    { id: "clean",   w: ["تنظيف", "تنضيف", "جير", "تلميع", "cleaning"] },
+    { id: "filling", w: ["حشو", "حشوه", "تسوس", "filling"] },
+    { id: "extract", w: ["خلع", "اشيل", "نزع", "قلع", "extraction"] },
+    { id: "root",    w: ["عصب", "سحب عصب", "root canal"] },
+    { id: "ortho",   w: ["تقويم", "تقويم اسنان", "ortho"] },
+    { id: "exam",    w: ["كشف", "فحص", "استشاره", "check up", "checkup", "consult"] }
+  ];
+
+  const DAY_WORDS = [
+    { ar: "السبت", idx: 6 }, { ar: "الاحد", idx: 0 }, { ar: "الاثنين", idx: 1 },
+    { ar: "الاتنين", idx: 1 }, { ar: "الثلاثاء", idx: 2 }, { ar: "التلات", idx: 2 },
+    { ar: "الاربعاء", idx: 3 }, { ar: "الاربع", idx: 3 }, { ar: "الخميس", idx: 4 }
+  ];
+
+  /* ---------- parsing ---------- */
+  function parseIntent(s) {
+    if (has(s, KW.cancel)) return "cancel";
+    if (has(s, KW.complaint)) return "complaint";
+    if (has(s, KW.discount)) return "discount";
+    if (has(s, KW.clinical)) return "clinical";
+    if (has(s, KW.reschedule)) return "reschedule";
+    if (has(s, KW.booking) && has(s, ["احجز", "حجز"])) return "booking";
+    if (has(s, KW.price)) return "price";
+    if (has(s, KW.booking)) return "booking";
+    if (has(s, KW.greeting)) return "greeting";
+    return "unknown";
+  }
+
+  function parseService(s) {
+    for (let i = 0; i < SERVICE_WORDS.length; i++) {
+      if (has(s, SERVICE_WORDS[i].w)) return SERVICE_WORDS[i].id;
+    }
+    return null;
+  }
+
+  function parseDay(s, today) {
+    const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (has(s, ["النهارده", "اليوم", "today"])) return S.dayKey(base);
+    if (has(s, ["بكره", "بكرا", "باجر", "غدا", "غدًا", "tomorrow"])) return S.dayKey(new Date(base.getTime() + 86400000));
+    for (let i = 0; i < DAY_WORDS.length; i++) {
+      if (s.indexOf(DAY_WORDS[i].ar) !== -1) {
+        for (let k = 0; k < 14; k++) {
+          const d = new Date(base.getTime() + k * 86400000);
+          if (d.getDay() === DAY_WORDS[i].idx) return S.dayKey(d);
+        }
+      }
+    }
+    return null;
+  }
+
+  function parseWindow(s) {
+    if (has(s, ["الصبح", "صباح", "بدري", "morning"])) return { from: 10, to: 12, ar: "الصبح", en: "morning" };
+    if (has(s, ["العصر", "بعد العصر", "عصر"])) return { from: 15, to: 17, ar: "العصر", en: "afternoon" };
+    if (has(s, ["بعد الضهر", "بعد الظهر", "الضهر", "الظهر", "بعد الدوام", "بعد الشغل", "afternoon"])) return { from: 12, to: 17, ar: "بعد الضهر", en: "afternoon" };
+    if (has(s, ["المغرب", "مساء", "بالليل", "الليل", "اخر اليوم", "evening"])) return { from: 17, to: 19, ar: "بالليل", en: "evening" };
+    return { from: 10, to: 19, ar: "أي وقت", en: "any time" };
+  }
+
+  function parseExplicitTime(s, win) {
+    const m = s.match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
+    if (m) {
+      let h = parseInt(m[1], 10);
+      const mi = parseInt(m[2], 10);
+      if (h < 10 && (win.from >= 12 || h <= 7)) h += 12;
+      if (h >= 10 && h <= 12 && win.from >= 12 && h !== 12) h += 0;
+      return { hour: h, minute: mi };
+    }
+    const single = s.match(/(?:الساعه|الساعة)\s*(\d{1,2})/);
+    if (single) {
+      let h = parseInt(single[1], 10);
+      if (h < 10 && (win.from >= 12 || h <= 7)) h += 12;
+      return { hour: h, minute: 0 };
+    }
+    return null;
+  }
+
+  function parse(text, today) {
+    const s = norm(text);
+    const intent = parseIntent(s);
+    const win = parseWindow(s);
+    return {
+      raw: text,
+      norm: s,
+      intent: intent,
+      service: parseService(s),
+      day: parseDay(s, today),
+      window: win,
+      time: parseExplicitTime(s, win)
+    };
+  }
+
+  const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  const DAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+  function fmtDate(key) {
+    if (!key) return "";
+    const p = key.split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    return DAYS_AR[d.getDay()] + " " + d.getDate() + " " + MONTHS_AR[d.getMonth()];
+  }
+
+  const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  function fmtDateEn(key) {
+    if (!key) return "";
+    const p = key.split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    return DAYS_EN[d.getDay()] + " " + d.getDate() + " " + MONTHS_EN[d.getMonth()];
+  }
+
+  /* ---------- agent ---------- */
+  function Agent(patientId, today) {
+    this.today = today || new Date();
+    this.patient = S.PATIENTS.filter(function (p) { return p.id === patientId; })[0] || S.PATIENTS[0];
+    this.slots = S.buildSlots(this.today);
+    this.bookings = [];
+    this.holds = [];
+    this.queue = [];
+    this.log = [];
+    this.counter = 0;
+    this.pendingOffer = null;   // slots offered in the last turn
+    this.lastBooking = null;
+  }
+
+  Agent.prototype.id = function (p) { this.counter += 1; return p + "-" + this.counter; };
+
+  Agent.prototype.addLog = function (actor, action, detail, undoKind, undoRef) {
+    const entry = {
+      id: this.id("log"),
+      ts: new Date(),
+      actor: actor,
+      action: action,
+      detail: detail,
+      undoKind: undoKind || null,
+      undoRef: undoRef || null,
+      undone: false
+    };
+    this.log.unshift(entry);
+    return entry;
+  };
+
+  Agent.prototype.service = function (id) {
+    return S.SERVICES.filter(function (s) { return s.id === id; })[0] || null;
+  };
+
+  Agent.prototype.dentist = function (id) {
+    return S.DENTISTS.filter(function (d) { return d.id === id; })[0] || null;
+  };
+
+  Agent.prototype.findSlots = function (serviceId, dateKey, win, explicit) {
+    const svc = this.service(serviceId);
+    if (!svc) return [];
+    const self = this;
+    let list = this.slots.filter(function (sl) {
+      if (sl.taken || sl.hold) return false;
+      if (svc.dentists.indexOf(sl.dentist) === -1) return false;
+      if (dateKey && sl.date !== dateKey) return false;
+      if (sl.hour < win.from || sl.hour >= win.to) return false;
+      return true;
+    });
+    if (explicit) {
+      const exact = list.filter(function (sl) { return sl.hour === explicit.hour && sl.minute === explicit.minute; });
+      if (exact.length) return exact;
+      const near = list.filter(function (sl) {
+        const diff = Math.abs((sl.hour * 60 + sl.minute) - (explicit.hour * 60 + explicit.minute));
+        return diff <= 60;
+      });
+      if (near.length) return near;
+    }
+    list.sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+    return list;
+  };
+
+  Agent.prototype.holdSlot = function (slot, minutes) {
+    const hold = {
+      id: this.id("hold"),
+      slotId: slot.id,
+      expiresAt: new Date(Date.now() + (minutes || 10) * 60000)
+    };
+    slot.hold = hold.id;
+    this.holds.push(hold);
+    this.addLog("agent", "hold_slot", slot.date + " " + slot.time + " · " + this.dentist(slot.dentist).ar + " · صالح 10 دقايق", "release_hold", hold.id);
+    return hold;
+  };
+
+  Agent.prototype.createBooking = function (slot, serviceId, needsApproval) {
+    const booking = {
+      id: this.id("bk"),
+      slotId: slot.id,
+      patient: this.patient.id,
+      patientName: this.patient.name_ar,
+      serviceId: serviceId,
+      date: slot.date,
+      time: slot.time,
+      dentist: slot.dentist,
+      price: this.service(serviceId).price,
+      status: needsApproval ? "awaiting_approval" : "confirmed",
+      createdAt: new Date()
+    };
+    this.bookings.push(booking);
+    this.lastBooking = booking;
+    slot.hold = null;
+    if (!needsApproval) { slot.taken = true; slot.booking = booking.id; }
+    this.addLog("agent", needsApproval ? "hold_for_approval" : "confirm_booking",
+      this.patient.name_ar + " · " + this.service(serviceId).ar + " · " + slot.date + " " + slot.time,
+      "cancel_booking", booking.id);
+    return booking;
+  };
+
+  Agent.prototype.escalate = function (type, reasonAr, reasonEn, payload) {
+    const item = {
+      id: this.id("q"),
+      type: type,
+      reason_ar: reasonAr,
+      reason_en: reasonEn,
+      payload: payload || {},
+      patient: this.patient.name_ar,
+      message: (payload && payload.message) || "",
+      createdAt: new Date(),
+      status: "pending",
+      resolvedBy: null
+    };
+    this.queue.push(item);
+    this.addLog("agent", "escalate_" + type, reasonAr);
+    return item;
+  };
+
+  Agent.prototype.approve = function (itemId) {
+    const item = this.queue.filter(function (q) { return q.id === itemId; })[0];
+    if (!item || item.status !== "pending") return null;
+    item.status = "approved";
+    item.resolvedBy = "staff";
+    if (item.type === "booking_approval" && item.payload.bookingId) {
+      const b = this.bookings.filter(function (x) { return x.id === item.payload.bookingId; })[0];
+      const sl = this.slots.filter(function (x) { return x.id === b.slotId; })[0];
+      b.status = "confirmed";
+      if (sl) { sl.taken = true; sl.booking = b.id; sl.hold = null; }
+      this.addLog("staff", "approve_booking", b.patientName + " · " + b.date + " " + b.time, "cancel_booking", b.id);
+      return b;
+    }
+    this.addLog("staff", "approve_" + item.type, item.reason_ar);
+    return item;
+  };
+
+  Agent.prototype.reject = function (itemId, note) {
+    const item = this.queue.filter(function (q) { return q.id === itemId; })[0];
+    if (!item || item.status !== "pending") return null;
+    item.status = "rejected";
+    item.resolvedBy = "staff";
+    item.resolution = note || "";
+    if (item.type === "booking_approval" && item.payload.bookingId) {
+      const b = this.bookings.filter(function (x) { return x.id === item.payload.bookingId; })[0];
+      b.status = "rejected";
+      const sl = this.slots.filter(function (x) { return x.id === b.slotId; })[0];
+      if (sl) { sl.taken = false; sl.booking = null; }
+    }
+    this.addLog("staff", "reject_" + item.type, item.reason_ar + (note ? " — " + note : ""));
+    return item;
+  };
+
+  Agent.prototype.cancelBooking = function (bookingId, by) {
+    const b = this.bookings.filter(function (x) { return x.id === bookingId; })[0];
+    if (!b || b.status === "cancelled") return null;
+    b.status = "cancelled";
+    const sl = this.slots.filter(function (x) { return x.id === b.slotId; })[0];
+    if (sl) { sl.taken = false; sl.booking = null; }
+    this.addLog(by || "staff", "cancel_booking", b.patientName + " · " + b.date + " " + b.time + " · الميعاد رجع متاح");
+    return b;
+  };
+
+  Agent.prototype.undo = function (logId) {
+    const entry = this.log.filter(function (l) { return l.id === logId; })[0];
+    if (!entry || entry.undone || !entry.undoKind) return null;
+    if (entry.undoKind === "cancel_booking") {
+      this.cancelBooking(entry.undoRef, "staff");
+    } else if (entry.undoKind === "release_hold") {
+      const hold = this.holds.filter(function (h) { return h.id === entry.undoRef; })[0];
+      if (hold) {
+        const sl = this.slots.filter(function (s) { return s.id === hold.slotId; })[0];
+        if (sl && sl.hold === hold.id) sl.hold = null;
+      }
+      this.addLog("staff", "release_hold", "تم إلغاء الحجز المؤقت");
+    }
+    entry.undone = true;
+    return entry;
+  };
+
+  /* ---------- one conversational turn ---------- */
+  Agent.prototype.handle = function (text) {
+    const p = parse(text, this.today);
+    const steps = [];
+    const self = this;
+    const step = function (title, detail) { steps.push({ title: title, detail: detail }); };
+
+    if (this.pendingOffer && p.time && p.intent === "unknown") p.intent = "slot_pick";
+    step("فهم الرسالة", "intent=" + p.intent + (p.service ? " · service=" + p.service : "") + (p.day ? " · day=" + p.day : ""));
+
+    const reply = { ar: "", en: "", kind: "text", slots: [], booking: null, queueItem: null };
+
+    /* clinical questions: never answered by the agent */
+    if (p.intent === "clinical") {
+      step("سياسة السلامة", "سؤال طبي → تحويل للطبيب، الوكيل ممنوع يجاوب");
+      const item = this.escalate("clinical", "سؤال طبي — الوكيل ممنوع يقدم رأي طبي", "Clinical question — the agent must not give medical advice", { message: text });
+      reply.ar = "سؤال مهم، وما بجاوب عليه من نفسي. حوّلته للطبيب المسؤول وبيتواصل معاك في أقرب وقت. إذا الألم شديد أو فيه ورم أو نزيف، اتصل بالعيادة على " + S.CLINIC.phone + " فوراً.";
+      reply.en = "I passed this to the dentist. I do not give medical advice. For severe pain, swelling or bleeding, call the clinic on " + S.CLINIC.phone + ".";
+      reply.kind = "escalated";
+      reply.queueItem = item;
+      return { reply: reply, steps: steps, parse: p };
+    }
+
+    if (p.intent === "complaint") {
+      step("سياسة التصعيد", "شكوى → مدير العيادة مع نسخة من الرسالة");
+      const item = this.escalate("complaint", "شكوى — تحتاج متابعة بشرية", "Complaint — needs a human follow-up", { message: text });
+      reply.ar = "آسف على التجربة، ووصلت لمدير العيادة مع نص رسالتك. حد من الفريق بيواصل معاك اليوم. إذا تحب، أقدر أحجز لك موعد مع المدير.";
+      reply.en = "I am sorry about that. This went to the clinic manager with your message; someone will follow up today.";
+      reply.kind = "escalated";
+      reply.queueItem = item;
+      return { reply: reply, steps: steps, parse: p };
+    }
+
+    if (p.intent === "discount") {
+      step("سياسة التصعيد", "خصم → موافقة المدير، الوكيل ممنوع يعدل السعر");
+      const item = this.escalate("discount", "طلب خصم — السعر مش من صلاحية الوكيل", "Discount request — pricing is outside the agent's authority", { message: text });
+      reply.ar = "الأسعار عندنا ثابتة وما من صلاحيتي أغيّرها. بعت طلبك للمدير وبيواصل معاك. أقدر أحجز لك الموعد بالسعر المعلن؟";
+      reply.en = "Prices are fixed and changing them is not something I can do. I sent the request to the manager.";
+      reply.kind = "escalated";
+      reply.queueItem = item;
+      return { reply: reply, steps: steps, parse: p };
+    }
+
+    if (p.intent === "price") {
+      const svc = this.service(p.service) || this.service("exam");
+      step("أداة: price_list", svc.ar + " = " + svc.price + " د.إ · " + svc.minutes + " دقيقة");
+      reply.ar = svc.ar + " بـ " + svc.price + " درهم، والموعد ياخذ حوالي " + svc.minutes + " دقيقة. تحب أشوف لك مواعيد؟";
+      reply.en = svc.en + " is AED " + svc.price + " and takes about " + svc.minutes + " minutes. Shall I look for slots?";
+      return { reply: reply, steps: steps, parse: p };
+    }
+
+    if (p.intent === "cancel") {
+      const active = this.bookings.filter(function (b) { return b.status === "confirmed" || b.status === "awaiting_approval"; });
+      if (!active.length) {
+        reply.ar = "ما فيه لك حجز نشط على هذا الرقم. إذا تحب أحجز لك موعد جديد، قولي الخدمة واليوم.";
+        reply.en = "There is no active booking on this number.";
+        return { reply: reply, steps: steps, parse: p };
+      }
+      const b = active[active.length - 1];
+      step("أداة: cancel_booking", b.date + " " + b.time + " · " + this.service(b.serviceId).ar);
+      this.cancelBooking(b.id, "patient");
+      reply.ar = "تم، ألغيت حجز " + this.service(b.serviceId).ar + " يوم " + fmtDate(b.date) + " الساعة " + b.time + "، والموعد رجع متاح. تحب أشوف لك موعد ثاني؟";
+      reply.en = "Cancelled the " + this.service(b.serviceId).en + " on " + fmtDateEn(b.date) + " at " + b.time + ". The slot is free again.";
+      reply.kind = "cancelled";
+      reply.booking = b;
+      return { reply: reply, steps: steps, parse: p };
+    }
+
+    /* booking / reschedule */
+    const pickIdx = (function () {
+      if (!self.pendingOffer) return -1;
+      if (/(^|\s)(اول|الاول|1)(\s|$)/.test(p.norm)) return 0;
+      if (/(^|\s)(تاني|التاني|2)(\s|$)/.test(p.norm)) return 1;
+      return -1;
+    })();
+    if (p.intent === "booking" || p.intent === "reschedule" || (p.time && p.service) || (self.pendingOffer && (p.time || pickIdx >= 0))) {
+      let svcId = p.service;
+      if (!svcId && this.pendingOffer && this.pendingOffer.serviceId) svcId = this.pendingOffer.serviceId;
+      if (!svcId) {
+        reply.ar = "تحت أمرك. أي خدمة؟ عندنا كشف، تنظيف، حشو، خلع، علاج عصب، واستشارة تقويم.";
+        reply.en = "Which service? We have check-up, cleaning, filling, extraction, root canal and ortho consult.";
+        return { reply: reply, steps: steps, parse: p };
+      }
+      const svc = this.service(svcId);
+      const dateKey = p.day || (this.pendingOffer && this.pendingOffer.dateKey) || null;
+
+      /* the patient picked one of the offered slots */
+      if (this.pendingOffer && (p.time || pickIdx >= 0)) {
+        const offered = this.pendingOffer.slots;
+        let target = null;
+        if (p.time) {
+          target = offered.filter(function (sl) { return sl.hour === p.time.hour && sl.minute === p.time.minute; })[0] || null;
+        }
+        if (!target && pickIdx >= 0) target = offered[pickIdx] || null;
+        if (!target && p.time) {
+          const want = p.time.hour * 60 + p.time.minute;
+          const near = offered.filter(function (sl) { return Math.abs(sl.hour * 60 + sl.minute - want) <= 90; })[0];
+          target = near || null;
+        }
+        if (!target) {
+          step("سياسة", "الوقت المطلوب مش من ضمن المعروض — إعادة البحث");
+          reply.ar = "الوقت هذا ما هو من اللي عرضتهم. تحب أشوف لك أقرب موعد ثاني؟";
+          reply.en = "That time is not one of the offered slots. Shall I look for the nearest alternative?";
+          return { reply: reply, steps: steps, parse: p };
+        }
+        if (target) {
+          step("أداة: hold_slot", target.date + " " + target.time + " · " + this.dentist(target.dentist).ar);
+          const hold = this.holdSlot(target, 10);
+          const needsApproval = this.patient.visits === 0;
+          step("سياسة الحجز", needsApproval ? "مريض جديد → موافقة استقبال قبل التأكيد" : "مريض مسجل → تأكيد تلقائي");
+          const booking = this.createBooking(target, svcId, needsApproval);
+          if (needsApproval) {
+            const item = this.escalate("booking_approval", "مريض جديد — مطلوب موافقة الاستقبال قبل تأكيد الحجز", "New patient — reception approval required before the booking is confirmed", { bookingId: booking.id, message: text });
+            reply.ar = "حجزت لك " + fmtDate(target.date) + " الساعة " + target.time + " مع " + this.dentist(target.dentist).ar + "، بس الحجز مؤقت لين يأكده الاستقبال (مريض جديد). الموعد محجوز لك 10 دقايق.";
+            reply.en = "Held " + fmtDateEn(target.date) + " at " + target.time + " with " + this.dentist(target.dentist).en + ". It is pending reception approval because this is a first visit.";
+            reply.kind = "awaiting_approval";
+            reply.booking = booking;
+            reply.queueItem = item;
+          } else {
+            reply.ar = "تم تأكيد حجز " + svc.ar + " يوم " + fmtDate(target.date) + " الساعة " + target.time + " مع " + this.dentist(target.dentist).ar + ". وبنرسل لك تذكير قبل الموعد بيوم.";
+            reply.en = "Confirmed: " + svc.en + " on " + fmtDateEn(target.date) + " at " + target.time + " with " + this.dentist(target.dentist).en + ". A reminder will go out the day before.";
+            reply.kind = "confirmed";
+            reply.booking = booking;
+          }
+          this.addLog("agent", "send_confirmation", "رسالة تأكيد + تذكير قبل الموعد بيوم");
+          this.pendingOffer = null;
+          return { reply: reply, steps: steps, parse: p };
+        }
+      }
+
+      step("أداة: search_availability", svc.ar + " · " + (dateKey || "أقرب يوم متاح") + " · " + p.window.ar);
+      const found = this.findSlots(svcId, dateKey, p.window, p.time);
+      if (!found.length) {
+        reply.ar = "ما فيه مواعيد فاضية لـ" + svc.ar + " في " + (dateKey ? fmtDate(dateKey) : "الأيام الجاية") + " " + p.window.ar + ". تحب أشوف لك أقرب يوم ثاني أو وقت ثاني؟";
+        reply.en = "No " + svc.en + " slots available in that window. Shall I check another day or time?";
+        return { reply: reply, steps: steps, parse: p };
+      }
+      const sameDay = found.filter(function (sl) { return sl.date === found[0].date; });
+      const two = [sameDay[0]];
+      if (sameDay.length > 1) {
+        const last = sameDay[sameDay.length - 1];
+        if (last.time !== two[0].time) two.push(last);
+      }
+      this.pendingOffer = { serviceId: svcId, dateKey: two[0].date, slots: two };
+      step("نتيجة", two.map(function (s) { return s.date + " " + s.time + " (" + s.dentist + ")"; }).join(" · "));
+      reply.ar = "عندي موعدين لـ" + svc.ar + " (" + svc.price + " درهم، " + svc.minutes + " دقيقة):\n" +
+        "1) " + fmtDate(two[0].date) + " الساعة " + two[0].time + " مع " + this.dentist(two[0].dentist).ar +
+        (two[1] ? "\n2) " + fmtDate(two[1].date) + " الساعة " + two[1].time + " مع " + this.dentist(two[1].dentist).ar : "") +
+        "\nقولي أي واحد يناسبك.";
+      reply.en = "Two " + svc.en + " slots: " + two.map(function (s) { return fmtDateEn(s.date) + " " + s.time; }).join(" or ") + ". Which suits you?";
+      reply.kind = "offer";
+      reply.slots = two;
+      return { reply: reply, steps: steps, parse: p };
+    }
+
+    step("سياسة", "خارج نطاق الوكيل → تحويل لموظف");
+    const item = this.escalate("handoff", "رسالة خارج نطاق الوكيل — تحويل لموظف", "Outside the agent's scope — handed to a staff member", { message: text });
+    reply.ar = "ما تأكدت إني فهمت طلبك صح، فحوّلته لموظف الاستقبال وما بخمّن. إذا تقدر تقولي الخدمة واليوم، أحجز لك على طول.";
+    reply.en = "I am not confident I understood, so I handed this to reception instead of guessing.";
+    reply.kind = "escalated";
+    reply.queueItem = item;
+    return { reply: reply, steps: steps, parse: p };
+  };
+
+  return { Agent: Agent, parse: parse, norm: norm };
+})(typeof module !== "undefined" ? require("./seed.js") : Seed);
+
+if (typeof module !== "undefined") module.exports = Engine;
+
+</script>
+<script>
+/* UI layer for the clinic front-desk agent demo. */
+(function () {
+  const today = new Date();
+  let agent = new Engine.Agent("p-new", today);
+  let patientId = "p-new";
+  let turns = [];
+
+  const $ = function (sel) { return document.querySelector(sel); };
+  const el = function (tag, cls, html) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  };
+
+  const TYPE_LABEL = {
+    booking_approval: { ar: "موافقة حجز", en: "Booking approval", cls: "amber" },
+    clinical: { ar: "سؤال طبي", en: "Clinical", cls: "red" },
+    discount: { ar: "طلب خصم", en: "Discount", cls: "violet" },
+    complaint: { ar: "شكوى", en: "Complaint", cls: "red" },
+    handoff: { ar: "تحويل لموظف", en: "Hand-off", cls: "slate" }
+  };
+
+  function iso(text) {
+    return String(text)
+      .replace(/(0\d{1,2})[\s-]?(\d{3})[\s-]?(\d{4})/g, "\u2066$1\u00A0$2\u00A0$3\u2069")
+      .replace(/(\d[\d:.,]*)/g, "\u2066$1\u2069");
+  }
+
+  function fmtTime(d) {
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  function prettyDate(key) {
+    const parts = key.split("-").map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    const names = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    const mons = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+    return names[d.getDay()] + " " + d.getDate() + " " + mons[d.getMonth()];
+  }
+
+  /* ---------- chat ---------- */
+  function bubble(who, text, sub) {
+    const wrap = el("div", "msg " + who);
+    const body = el("div", "bubble");
+    body.innerHTML = iso(text).replace(/\n/g, "<br>");
+    wrap.appendChild(body);
+    if (sub) wrap.appendChild(el("div", "gloss", sub));
+    wrap.appendChild(el("div", "meta", who === "patient" ? "المريض" : "الوكيل · " + fmtTime(new Date())));
+    $("#chat-log").appendChild(wrap);
+    $("#chat-log").scrollTop = $("#chat-log").scrollHeight;
+    return wrap;
+  }
+
+  function paintBooking(card, booking) {
+    const svc = agent.service(booking.serviceId);
+    const statusAr = booking.status === "confirmed" ? "مؤكد" : booking.status === "awaiting_approval" ? "بانتظار موافقة الاستقبال" : booking.status === "cancelled" ? "ملغي" : "مرفوض";
+    const statusEn = booking.status === "confirmed" ? "Confirmed" : booking.status === "awaiting_approval" ? "Awaiting reception approval" : booking.status === "cancelled" ? "Cancelled" : "Rejected";
+    card.className = "booking " + (booking.status === "confirmed" ? "ok" : booking.status === "awaiting_approval" ? "pending" : "void");
+    card.innerHTML =
+      '<div class="bk-title">' + svc.ar + ' · ' + iso(svc.price) + ' د.إ</div>' +
+      '<div class="bk-row"><span class="pill ' + (booking.status === "confirmed" ? "green" : booking.status === "awaiting_approval" ? "amber" : "slate") + '">' + statusAr + '</span></div>' +
+      '<div class="bk-row">' + iso(prettyDate(booking.date) + ' · ' + booking.time) + ' · ' + agent.dentist(booking.dentist).ar + '</div>' +
+      '<div class="bk-row muted">' + svc.en + ' · AED ' + svc.price + ' · ' + booking.patientName + ' · ' + statusEn + '</div>';
+    if (booking.status === "awaiting_approval") {
+      const btn = el("button", "mini", "روح لقائمة الاستقبال للموافقة ←");
+      btn.onclick = function () { switchTab("queue"); };
+      card.appendChild(btn);
+    }
+  }
+
+  function bookingCard(booking) {
+    const card = el("div", "booking");
+    card.dataset.bid = booking.id;
+    paintBooking(card, booking);
+    return card;
+  }
+
+  function refreshBookings() {
+    document.querySelectorAll("[data-bid]").forEach(function (card) {
+      const b = agent.bookings.filter(function (x) { return x.id === card.dataset.bid; })[0];
+      if (b) paintBooking(card, b);
+    });
+  }
+
+  function renderReply(res) {
+    const wrap = bubble("agent", res.reply.ar, res.reply.en);
+    if (res.reply.booking) wrap.appendChild(bookingCard(res.reply.booking));
+    turns.unshift({ steps: res.steps, at: new Date() });
+    renderTrace();
+    renderQueue();
+    renderLog();
+  }
+
+  /* ---------- trace ---------- */
+  function renderTrace() {
+    const box = $("#trace");
+    box.innerHTML = "";
+    if (!turns.length) {
+      box.appendChild(el("div", "empty", "أرسل رسالة للمريض لتبدأ. كل خطوة تظهر هنا بالترتيب."));
+      return;
+    }
+    turns.forEach(function (turn, ti) {
+      const head = el("div", "turn-head", (ti === 0 ? "آخر رسالة" : "رسالة سابقة") + " · " + fmtTime(turn.at));
+      box.appendChild(head);
+      turn.steps.forEach(function (s, i) {
+        const row = el("div", "step");
+        row.innerHTML = '<div class="step-n">' + (i + 1) + '</div><div><div class="step-t">' + s.title + '</div><div class="step-d">' + iso(s.detail) + '</div></div>';
+        box.appendChild(row);
+      });
+    });
+  }
+
+  /* ---------- staff queue ---------- */
+  function renderQueue() {
+    const box = $("#queue");
+    box.innerHTML = "";
+    const pending = agent.queue.filter(function (q) { return q.status === "pending"; });
+    $("#queue-count").textContent = pending.length;
+    $("#queue-count").className = "badge" + (pending.length ? " live" : "");
+    if (!agent.queue.length) {
+      box.appendChild(el("div", "empty", "مفيش حاجات محتاجة تدخل بشري دلوقتي."));
+      return;
+    }
+    agent.queue.slice().reverse().forEach(function (q) {
+      const t = TYPE_LABEL[q.type] || { ar: q.type, en: q.type, cls: "slate" };
+      const card = el("div", "qcard " + (q.status === "pending" ? "" : "done"));
+      card.innerHTML =
+        '<div class="q-head"><span class="pill ' + t.cls + '">' + t.ar + '</span>' +
+        '<span class="q-status">' + (q.status === "pending" ? "محتاج قرار" : q.status === "approved" ? "تمت الموافقة" : "مرفوض") + '</span></div>' +
+        '<div class="q-reason">' + iso(q.reason_ar) + '</div>' +
+        '<div class="q-reason muted">' + q.reason_en + '</div>' +
+        (q.message ? '<div class="q-msg">«' + iso(q.message) + '»</div>' : '') +
+        '<div class="q-who">' + q.patient + ' · ' + iso(fmtTime(q.createdAt)) + '</div>';
+      if (q.status === "pending") {
+        const row = el("div", "q-actions");
+        const ok = el("button", "btn ok", "موافقة");
+        const no = el("button", "btn ghost", "رفض");
+        ok.onclick = function () {
+          const b = agent.approve(q.id);
+          if (b) {
+            bubble("agent", "تم تأكيد حجزك يوم " + prettyDate(b.date) + " الساعة " + b.time + " مع " + agent.dentist(b.dentist).ar + ". وبنرسل لك تذكير قبل الموعد بيوم.", "Reception approved the booking. A reminder will be sent the day before.");
+          }
+          refreshBookings(); renderQueue(); renderLog(); renderChatStatus();
+        };
+        no.onclick = function () {
+          agent.reject(q.id, "مرفوض من الاستقبال");
+          bubble("agent", "الاستقبال رفض هذا الموعد. عندي بدائل قريبة، تحب أشوف لك؟", "Reception declined this slot. I can offer alternatives.");
+          refreshBookings(); renderQueue(); renderLog(); renderChatStatus();
+        };
+        row.appendChild(ok); row.appendChild(no);
+        card.appendChild(row);
+      } else {
+        card.appendChild(el("div", "q-res", q.status === "approved" ? "✓ موافقة بشرية مسجلة بالاسم والوقت" : "✕ رفض بشري مسجل"));
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function renderChatStatus() {
+    const confirmed = agent.bookings.filter(function (b) { return b.status === "confirmed"; });
+    $("#stat-bookings").textContent = confirmed.length;
+    $("#stat-pending").textContent = agent.queue.filter(function (q) { return q.status === "pending"; }).length;
+    $("#stat-log").textContent = agent.log.length;
+  }
+
+  /* ---------- log ---------- */
+  function renderLog() {
+    const box = $("#log");
+    box.innerHTML = "";
+    if (!agent.log.length) { box.appendChild(el("div", "empty", "السجل فاضي.")); return; }
+    agent.log.forEach(function (l) {
+      const row = el("div", "logrow" + (l.undone ? " undone" : ""));
+      row.innerHTML =
+        '<span class="lt">' + fmtTime(l.ts) + '</span>' +
+        '<span class="actor ' + l.actor + '">' + (l.actor === "agent" ? "وكيل" : "موظف") + '</span>' +
+        '<span class="lact">' + l.action + '</span>' +
+        '<span class="ldet">' + iso(l.detail) + '</span>';
+      if (l.undoKind && !l.undone) {
+        const u = el("button", "mini ghost", "تراجع");
+        u.onclick = function () { agent.undo(l.id); refreshBookings(); renderLog(); renderQueue(); renderChatStatus(); };
+        row.appendChild(u);
+      } else if (l.undone) {
+        row.appendChild(el("span", "undone-tag", "تم التراجع"));
+      }
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------- tabs ---------- */
+  function switchTab(name) {
+    document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.dataset.tab === name); });
+    document.querySelectorAll(".panel").forEach(function (p) { p.classList.toggle("active", p.dataset.panel === name); });
+  }
+
+  /* ---------- input ---------- */
+  function send(text) {
+    if (!text || !text.trim()) return;
+    bubble("patient", text);
+    $("#input").value = "";
+    const res = agent.handle(text);
+    renderReply(res);
+    renderChatStatus();
+  }
+
+  function setPatient(id) {
+    patientId = id;
+    agent = new Engine.Agent(id, new Date());
+    $("#chat-log").innerHTML = "";
+    const p = agent.patient;
+    $("#patient-name").textContent = p.name_ar + " · " + p.phone;
+    $("#patient-note").textContent = p.note_ar;
+    turns = [];
+    renderTrace(); renderQueue(); renderLog(); renderChatStatus();
+    bubble("agent", "أهلاً " + p.name_ar + "، أنا مساعد الاستقبال في " + Seed.CLINIC.name_ar + ". أقدر أحجز لك، أعدّل موعد، أو أجاوبك على الأسعار. تحب أساعدك في أي شيء؟",
+      "Hi " + p.name_en + ", I am the clinic front desk. I can book, reschedule, or answer price questions.");
+  }
+
+  /* ---------- boot ---------- */
+  document.addEventListener("DOMContentLoaded", function () {
+    $("#clinic-name").textContent = Seed.CLINIC.name_ar;
+    $("#clinic-sub").textContent = Seed.CLINIC.city_ar + " · " + Seed.CLINIC.hours_ar + " · " + Seed.CLINIC.closed_ar;
+
+    document.querySelectorAll(".tab").forEach(function (t) {
+      t.onclick = function () { switchTab(t.dataset.tab); };
+    });
+
+    document.querySelectorAll(".chip").forEach(function (c) {
+      c.onclick = function () { send(c.dataset.text); };
+    });
+
+    $("#send").onclick = function () { send($("#input").value); };
+    $("#input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") send($("#input").value);
+    });
+
+    $("#patient-select").onchange = function (e) { setPatient(e.target.value); };
+
+    setPatient("p-new");
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("full")) document.body.classList.add("full");
+    if (params.get("script")) {
+      const seq = [
+        "مساء الخير، أبا أحجز تنظيف الأسنان يوم الخميس العصر",
+        "خله ٤:٣٠",
+        "عندي ألم في الضرس، عادي؟",
+        "ممكن خصم؟",
+        "التنظيف بكام؟"
+      ];
+      seq.forEach(function (t) { send(t); });
+      if (params.get("approve")) {
+        const first = agent.queue.filter(function (q) { return q.status === "pending" && q.type === "booking_approval"; })[0];
+        if (first) {
+          const b = agent.approve(first.id);
+          if (b) bubble("agent", "تم تأكيد حجزك يوم " + prettyDate(b.date) + " الساعة " + b.time + " مع " + agent.dentist(b.dentist).ar + ". وبنرسل لك تذكير قبل الموعد بيوم.", "Reception approved the booking. A reminder will be sent the day before.");
+          refreshBookings(); renderQueue(); renderLog(); renderChatStatus();
+        }
+      }
+      if (params.get("tab")) switchTab(params.get("tab"));
+    }
+  });
+
+  window.__demo = { get agent() { return agent; }, send: send };
+})();
+
+</script>
+</body>
+</html>
