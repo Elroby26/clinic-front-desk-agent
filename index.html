@@ -231,6 +231,8 @@ body.full .wrap { align-items: start; }
 }
 .foot b { color: var(--accent); font-size: 14px; }
 
+.booking.void { border-color: #e2e8f0; background: #f8fafc; opacity: .75; }
+
 </style>
 </head>
 <body>
@@ -979,11 +981,11 @@ if (typeof module !== "undefined") module.exports = Engine;
     return wrap;
   }
 
-  function bookingCard(booking) {
+  function paintBooking(card, booking) {
     const svc = agent.service(booking.serviceId);
-    const card = el("div", "booking " + (booking.status === "confirmed" ? "ok" : "pending"));
     const statusAr = booking.status === "confirmed" ? "مؤكد" : booking.status === "awaiting_approval" ? "بانتظار موافقة الاستقبال" : booking.status === "cancelled" ? "ملغي" : "مرفوض";
     const statusEn = booking.status === "confirmed" ? "Confirmed" : booking.status === "awaiting_approval" ? "Awaiting reception approval" : booking.status === "cancelled" ? "Cancelled" : "Rejected";
+    card.className = "booking " + (booking.status === "confirmed" ? "ok" : booking.status === "awaiting_approval" ? "pending" : "void");
     card.innerHTML =
       '<div class="bk-title">' + svc.ar + ' · ' + svc.price + ' د.إ</div>' +
       '<div class="bk-row"><span class="pill ' + (booking.status === "confirmed" ? "green" : booking.status === "awaiting_approval" ? "amber" : "slate") + '">' + statusAr + '</span></div>' +
@@ -994,7 +996,20 @@ if (typeof module !== "undefined") module.exports = Engine;
       btn.onclick = function () { switchTab("queue"); };
       card.appendChild(btn);
     }
+  }
+
+  function bookingCard(booking) {
+    const card = el("div", "booking");
+    card.dataset.bid = booking.id;
+    paintBooking(card, booking);
     return card;
+  }
+
+  function refreshBookings() {
+    document.querySelectorAll("[data-bid]").forEach(function (card) {
+      const b = agent.bookings.filter(function (x) { return x.id === card.dataset.bid; })[0];
+      if (b) paintBooking(card, b);
+    });
   }
 
   function renderReply(res) {
@@ -1055,12 +1070,12 @@ if (typeof module !== "undefined") module.exports = Engine;
           if (b) {
             bubble("agent", "تم تأكيد حجزك يوم " + prettyDate(b.date) + " الساعة " + b.time + " مع " + agent.dentist(b.dentist).ar + ". هبعتلك تذكير قبل الميعاد بيوم.", "Reception approved the booking. A reminder will be sent the day before.");
           }
-          renderQueue(); renderLog(); renderChatStatus();
+          refreshBookings(); renderQueue(); renderLog(); renderChatStatus();
         };
         no.onclick = function () {
           agent.reject(q.id, "مرفوض من الاستقبال");
           bubble("agent", "الاستقبال رفض الميعاد ده. عندي بدائل قريبة، تحب أشوفلك؟", "Reception declined this slot. I can offer alternatives.");
-          renderQueue(); renderLog(); renderChatStatus();
+          refreshBookings(); renderQueue(); renderLog(); renderChatStatus();
         };
         row.appendChild(ok); row.appendChild(no);
         card.appendChild(row);
@@ -1092,7 +1107,7 @@ if (typeof module !== "undefined") module.exports = Engine;
         '<span class="ldet">' + l.detail + '</span>';
       if (l.undoKind && !l.undone) {
         const u = el("button", "mini ghost", "تراجع");
-        u.onclick = function () { agent.undo(l.id); renderLog(); renderQueue(); renderChatStatus(); };
+        u.onclick = function () { agent.undo(l.id); refreshBookings(); renderLog(); renderQueue(); renderChatStatus(); };
         row.appendChild(u);
       } else if (l.undone) {
         row.appendChild(el("span", "undone-tag", "تم التراجع"));
@@ -1167,7 +1182,7 @@ if (typeof module !== "undefined") module.exports = Engine;
         if (first) {
           const b = agent.approve(first.id);
           if (b) bubble("agent", "تم تأكيد حجزك يوم " + prettyDate(b.date) + " الساعة " + b.time + " مع " + agent.dentist(b.dentist).ar + ". هبعتلك تذكير قبل الميعاد بيوم.", "Reception approved the booking. A reminder will be sent the day before.");
-          renderQueue(); renderLog(); renderChatStatus();
+          refreshBookings(); renderQueue(); renderLog(); renderChatStatus();
         }
       }
       if (params.get("tab")) switchTab(params.get("tab"));
